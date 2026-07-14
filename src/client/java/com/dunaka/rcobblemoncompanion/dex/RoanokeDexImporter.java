@@ -34,8 +34,8 @@ public final class RoanokeDexImporter {
     private static final Pattern UNCAUGHT_PATTERN = Pattern.compile("^\\?\\?\\? #(\\d+)$");
 
     /** Fixed slot indices (0-indexed), per the known Roanoke /dex GUI layout — no more scanning by name/item id. */
-    // "Pokedex" menu: 45-slot chest (generic_9x5). Confirmed on-server: chorus fruit is slot 23.
-    public static final int CHORUS_FRUIT_SLOT = 23;
+    // "Pokedex" menu: 45-slot chest (generic_9x5). Confirmed on-server: chorus fruit is slot 22.
+    public static final int CHORUS_FRUIT_SLOT = 22;
     // "Your Pokedex" grid (a different, larger chest size than the menu above). Row 5, col 4
     // (1-indexed) = Previous Page — this comes out to slot 39 whether the grid is 45 or 54 slots,
     // since row 5 is the last row either way.
@@ -63,6 +63,16 @@ public final class RoanokeDexImporter {
         RCobblemonCompanionClient.LOGGER.info("{} Sent /dex, awaiting Roanoke's pokedex GUI.",
                 RCobblemonCompanionClient.LOG_PREFIX);
         return true;
+    }
+
+    /** @return true if any slot currently holds a cobblemon:pokemon_model item — i.e. real page content has loaded. */
+    public static boolean hasPokemonModelItem(List<ItemStack> items) {
+        for (ItemStack stack : items) {
+            if (stack != null && !stack.isEmpty() && POKEMON_MODEL_ITEM_ID.equals(itemId(stack))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

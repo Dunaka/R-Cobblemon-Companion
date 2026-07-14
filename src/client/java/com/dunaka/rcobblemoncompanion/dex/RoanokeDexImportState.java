@@ -37,6 +37,29 @@ public final class RoanokeDexImportState {
     /** Ticks to wait after each click before reading the menu again, giving the server time to respond. */
     public static final int CLICK_COOLDOWN_TICKS = 10;
 
+    private static volatile int notReadyStreak = 0;
+
+    /** After this many consecutive "not ready yet" ticks (~3s), assume the click was dropped/rejected and resend it. */
+    private static final int NOT_READY_RETRY_THRESHOLD = 6;
+    /** Give up after this many retries rather than waiting forever. */
+    private static final int NOT_READY_MAX_RETRIES = 5;
+
+    public static int bumpNotReadyStreak() {
+        return ++notReadyStreak;
+    }
+
+    public static void resetNotReadyStreak() {
+        notReadyStreak = 0;
+    }
+
+    public static int getNotReadyRetryThreshold() {
+        return NOT_READY_RETRY_THRESHOLD;
+    }
+
+    public static int getNotReadyMaxRetries() {
+        return NOT_READY_MAX_RETRIES;
+    }
+
     private RoanokeDexImportState() {
     }
 
@@ -47,6 +70,7 @@ public final class RoanokeDexImportState {
         lastPageSignature = null;
         pagesRead = 0;
         cooldownTicks = 0;
+        notReadyStreak = 0;
     }
 
     /** Call right after sending a click packet so the tick handler waits before reading again. */

@@ -11,16 +11,22 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Drives the Roanoke "/dex" import on the client tick instead of relying on packet types or exact
- * screen titles.
+ * Drives the Roanoke "/dex" import on the client tick — no packet listeners, no screen-title
+ * matching. Everything is detected from the live AbstractContainerMenu:
+ *   - AWAITING_MENU: waits for any non-inventory container to open (containerId != 0) and clicks
+ *     the chorus fruit slot.
+ *   - AWAITING_DEX: after a cooldown, whatever's open now is treated as the dex grid — no title
+ *     check needed (a previous version required an exact "Your Pokedex" title match here and got
+ *     stuck forever because it apparently never matched).
+ *   - PAGING: parses the current page, clicks Next Page, repeats.
+ *   - CLOSING: sends the two closeContainer() calls Roanoke's GUI needs to fully exit.
  *
- * Why: the previous version waited for RoanokeDexScreenMixin to see an open-screen packet titled
- * exactly "Your Pokedex" before leaving AWAITING_DEX. That never fired reliably (likely the server
- * reuses the same container and just pushes new content, or the title text doesn't match exactly),
- * which is why the importer got stuck in AWAITING_DEX forever. Now: once the click cooldown after
- * the chorus-fruit click elapses, whatever container is currently open is simply treated as the dex
- * grid — no title check needed. The screen-open mixin is still useful for catching the *first*
- * "Pokedex" menu, but nothing after that depends on it.
+ * This class used to depend on RoanokeDexScreenMixin to catch open-screen packets by exact title
+ * text ("Pokedex" / "Your Pokedex"). That was fragile — if the real title didn't match byte-for-byte
+ * (formatting, spacing, etc.) the mixin's fallback branch would silently call finish() the instant
+ * the screen opened, aborting the whole import with no clicks and no error. Removing the title
+ * dependency entirely removes that failure mode; the mixin has been deleted since nothing sets
+ * expectedContainerId anymore except this class.
  */
 public final class RoanokeDexTickHandler {
 
@@ -48,8 +54,15 @@ public final class RoanokeDexTickHandler {
 
         switch (stage) {
             case AWAITING_MENU -> {
-                if (menu == null || menu.containerId != RoanokeDexImportState.getExpectedContainerId()) {
-                    return; // still waiting for RoanokeDexScreenMixin to catch the "Pokedex" screen opening
+                if (menu == null || menu.containerId == 0) {
+                    return; // still looking at plain inventory — no server GUI open yet
+                }
+                RoanokeDexImportState.setExpectedContainerId(menu.containerId);
+                if (menu.slots.size() <= RoanokeDexImporter.CHORUS_FRUIT_SLOT
+                        || menu.getSlot(RoanokeDexImporter.CHORUS_FRUIT_SLOT).getItem().isEmpty()) {
+                    // Screen object exists but its contents haven't arrived yet — wait and recheck.
+                    RoanokeDexImportState.startCooldown();
+                    return;
                 }
                 RoanokeDexImporter.clickSlot(menu.containerId, menu.getStateId(), RoanokeDexImporter.CHORUS_FRUIT_SLOT);
                 RoanokeDexImportState.setStage(RoanokeDexImportState.Stage.AWAITING_DEX);
@@ -59,9 +72,26 @@ public final class RoanokeDexTickHandler {
                 if (menu == null) {
                     return; // nothing open yet, keep waiting
                 }
-                // No title check here on purpose (see class doc) — whatever's open now, after the
-                // cooldown, is the dex grid, whether it's a reused container or a freshly opened one.
                 RoanokeDexImportState.setExpectedContainerId(menu.containerId);
+                if (!RoanokeDexImporter.hasPokemonModelItem(readItems(menu))) {
+                    int streak = RoanokeDexImportState.bumpNotReadyStreak();
+                    if (streak % RoanokeDexImportState.getNotReadyRetryThreshold() == 0) {
+                        int retryNumber = streak / RoanokeDexImportState.getNotReadyRetryThreshold();
+                        if (retryNumber > RoanokeDexImportState.getNotReadyMaxRetries()) {
+                            RCobblemonCompanionClient.LOGGER.warn("{} Roanoke dex import: gave up waiting for the dex grid to appear after {} retries.",
+                                    RCobblemonCompanionClient.LOG_PREFIX, retryNumber - 1);
+                            RoanokeDexImportState.finish();
+                            return;
+                        }
+                        // First chorus-fruit click likely got dropped/rejected by the server — resend it.
+                        RCobblemonCompanionClient.LOGGER.info("{} Roanoke dex import: dex grid hasn't appeared yet, retrying chorus fruit click ({}/{}).",
+                                RCobblemonCompanionClient.LOG_PREFIX, retryNumber, RoanokeDexImportState.getNotReadyMaxRetries());
+                        RoanokeDexImporter.clickSlot(menu.containerId, menu.getStateId(), RoanokeDexImporter.CHORUS_FRUIT_SLOT);
+                    }
+                    RoanokeDexImportState.startCooldown();
+                    return;
+                }
+                RoanokeDexImportState.resetNotReadyStreak();
                 RoanokeDexImportState.setStage(RoanokeDexImportState.Stage.PAGING);
                 parseAndAdvance(menu);
             }
@@ -70,6 +100,11 @@ public final class RoanokeDexTickHandler {
                     RCobblemonCompanionClient.LOGGER.warn("{} Roanoke dex import: expected container closed/changed mid-paging, aborting.",
                             RCobblemonCompanionClient.LOG_PREFIX);
                     RoanokeDexImportState.finish();
+                    return;
+                }
+                if (!RoanokeDexImporter.hasPokemonModelItem(readItems(menu))) {
+                    // Next-page click sent, but the new page's contents haven't landed yet — wait.
+                    RoanokeDexImportState.startCooldown();
                     return;
                 }
                 parseAndAdvance(menu);
