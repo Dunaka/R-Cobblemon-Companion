@@ -1,38 +1,38 @@
 {
 	"schemaVersion": 1,
-	"id": "modid",
+	"id": "r-cobblemon-companion",
 	"version": "${version}",
-	"name": "Example Mod",
-	"description": "This is an example description! Tell everyone what your mod is about!",
+	"name": "R Cobblemon Companion",
+	"description": "Cobblemon Companion for the R Server! :)",
 	"authors": [
-		"Me!"
+		"Dunaka!"
 	],
 	"contact": {
-		"homepage": "https://fabricmc.net/",
-		"sources": "https://github.com/FabricMC/fabric-example-mod"
+		"homepage": "",
+		"sources": ""
 	},
-	"license": "CC0-1.0",
-	"icon": "assets/modid/icon.png",
-	"environment": "*",
+	"license": "ARR",
+	"icon": "assets/r-cobblemon-companion/icon.png",
+	"environment": "client",
 	"entrypoints": {
-		"main": [
-			"com.example.ExampleMod"
-		],
 		"client": [
-			"com.example.client.ExampleModClient"
+			"com.dunaka.rcobblemoncompanion.client.RCobblemonCompanionClient"
 		]
 	},
 	"mixins": [
-		"modid.mixins.json",
 		{
-			"config": "modid.client.mixins.json",
+			"config": "r-cobblemon-companion.client.mixins.json",
 			"environment": "client"
 		}
 	],
 	"depends": {
-		"fabricloader": ">=0.19.3",
-		"minecraft": "~26.1.2",
-		"java": ">=25",
-		"fabric-api": "*"
+		"fabricloader": ">=0.17.2",
+		"minecraft": "~1.21.1",
+		"java": ">=21",
+		"fabric-api": "*",
+		"cobblemon": "*"
+	},
+	"recommends": {
+		"catchindicator": "*"
 	}
 }
