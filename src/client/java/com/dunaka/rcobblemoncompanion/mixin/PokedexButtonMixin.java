@@ -319,11 +319,13 @@ public abstract class PokedexButtonMixin {
 
         if (rcc$superButton != null) {
             rcc$superButton.active = hasSuper;
-            rcc$superButton.visible = com.dunaka.rcobblemoncompanion.client.RoanokeDetection.isOnRoanoke();
+            rcc$superButton.visible = com.dunaka.rcobblemoncompanion.client.RoanokeDetection.isOnRoanoke()
+                    && com.dunaka.rcobblemoncompanion.config.RCompanionClientConfig.isRServerCapabilitiesEnabled();
         }
         if (rcc$hyperButton != null) {
             rcc$hyperButton.active = hasHyper;
-            rcc$hyperButton.visible = com.dunaka.rcobblemoncompanion.client.RoanokeDetection.isOnRoanoke();
+            rcc$hyperButton.visible = com.dunaka.rcobblemoncompanion.client.RoanokeDetection.isOnRoanoke()
+                    && com.dunaka.rcobblemoncompanion.config.RCompanionClientConfig.isRServerCapabilitiesEnabled();
         }
 
         rcc$renderShinyFormButton(graphics, mouseX, mouseY, delta, rcc$regularButton,

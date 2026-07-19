@@ -78,21 +78,28 @@ public final class SuperHyperTextureRegistry {
     }
 
     public static boolean hasSuper(String speciesId) {
-        return speciesId != null && speciesWithSuper.contains(speciesId);
+        return speciesId != null
+                && com.dunaka.rcobblemoncompanion.config.RCompanionClientConfig.isRServerCapabilitiesEnabled()
+                && speciesWithSuper.contains(speciesId);
     }
 
     public static boolean hasHyper(String speciesId) {
-        return speciesId != null && speciesWithHyper.contains(speciesId);
+        return speciesId != null
+                && com.dunaka.rcobblemoncompanion.config.RCompanionClientConfig.isRServerCapabilitiesEnabled()
+                && speciesWithHyper.contains(speciesId);
     }
 
     /**
      * True if the last scan (gated to Roanoke, run on every resource reload) found ANY Super or
-     * Hyper texture at all, regardless of species. False means either we're not on Roanoke, or we
-     * are but the player doesn't have the Roanoke server resource pack applied — used to decide
-     * whether the Super/Hyper Pokedex buttons should say "not available" instead of their normal
-     * tooltip.
+     * Hyper texture at all, regardless of species. False means either we're not on Roanoke, we are
+     * but the player doesn't have the Roanoke server resource pack applied, or the "R Server
+     * capabilities" config toggle is off — used to decide whether the Super/Hyper Pokedex buttons
+     * should say "not available" instead of their normal tooltip.
      */
     public static boolean isLoaded() {
+        if (!com.dunaka.rcobblemoncompanion.config.RCompanionClientConfig.isRServerCapabilitiesEnabled()) {
+            return false;
+        }
         return !speciesWithSuper.isEmpty() || !speciesWithHyper.isEmpty();
     }
 

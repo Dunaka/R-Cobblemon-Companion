@@ -19,7 +19,12 @@ import java.util.Locale;
  * (or needs to compile against anything else) on installs without ModMenu.
  *
  * Deliberately built from plain vanilla widgets (AbstractSliderButton/Checkbox/LinearLayout) rather
- * than Cloth Config, so this doesn't pull in another optional dependency just for two settings.
+ * than Cloth Config, so this doesn't pull in another optional dependency just for these settings.
+ *
+ * Every checkbox here writes straight through to its RCompanionClientConfig setter immediately (see
+ * RCompanionClientConfig's own class doc — every toggle besides the GUI scale slider persists on
+ * change, no "Done"-to-save step needed for them). The scale slider is still saved on screen close,
+ * matching the in-Pokedex bar's own save-on-release behavior.
  */
 public final class ModMenuIntegration implements ModMenuApi {
 
@@ -32,7 +37,6 @@ public final class ModMenuIntegration implements ModMenuApi {
 
         private final Screen parent;
         private ScaleSlider scaleSlider;
-        private Checkbox showSliderCheckbox;
 
         protected ConfigScreen(Screen parent) {
             super(Component.literal("R Cobblemon Companion"));
@@ -41,18 +45,46 @@ public final class ModMenuIntegration implements ModMenuApi {
 
         @Override
         protected void init() {
-            LinearLayout layout = LinearLayout.vertical().spacing(8);
+            LinearLayout layout = LinearLayout.vertical().spacing(6);
 
-            this.scaleSlider = new ScaleSlider(0, 0, 210, 20, RCompanionClientConfig.getPokedexGuiScale());
+            // Master switch is always first, per its own doc: every other toggle below is
+            // ANDed against it, so this alone can turn the whole mod's behavior off/on without
+            // touching any individual setting.
+            layout.addChild(toggle("Enable R Cobblemon Companion",
+                    RCompanionClientConfig.isModEnabled(), RCompanionClientConfig::setModEnabled));
+
+            this.scaleSlider = new ScaleSlider(0, 0, 220, 20, RCompanionClientConfig.getPokedexGuiScale());
             layout.addChild(this.scaleSlider);
 
-            this.showSliderCheckbox = Checkbox.builder(
-                            Component.literal("Show Pokedex GUI Scale Slider"),
-                            this.font)
-                    .selected(RCompanionClientConfig.isGuiScaleSliderVisible())
-                    .onValueChange((checkbox, checked) -> RCompanionClientConfig.setGuiScaleSliderVisible(checked))
-                    .build();
-            layout.addChild(this.showSliderCheckbox);
+            layout.addChild(toggle("Show Pokedex GUI Scale Slider",
+                    RCompanionClientConfig.isGuiScaleSliderVisible(), RCompanionClientConfig::setGuiScaleSliderVisible));
+
+            layout.addChild(toggle("R Server Capabilities (dex sync + Super/Hyper shiny viewer)",
+                    RCompanionClientConfig.isRServerCapabilitiesEnabled(), RCompanionClientConfig::setRServerCapabilitiesEnabled));
+
+            layout.addChild(toggle("Roanoke /dex Sync Button",
+                    RCompanionClientConfig.isRoanokeSyncButtonEnabled(), RCompanionClientConfig::setRoanokeSyncButtonEnabled));
+
+            layout.addChild(toggle("CatchIndicator Compatibility",
+                    RCompanionClientConfig.isCatchIndicatorCompatEnabled(), RCompanionClientConfig::setCatchIndicatorCompatEnabled));
+
+            layout.addChild(toggle("Uncaught Overlay Icon",
+                    RCompanionClientConfig.isUncaughtIconEnabled(), RCompanionClientConfig::setUncaughtIconEnabled));
+
+            layout.addChild(toggle("Always Show Species Info",
+                    RCompanionClientConfig.isKnowledgeSpeciesAlwaysKnownEnabled(), RCompanionClientConfig::setKnowledgeSpeciesAlwaysKnownEnabled));
+
+            layout.addChild(toggle("Always Show All Forms",
+                    RCompanionClientConfig.isKnowledgeFormsAlwaysVisibleEnabled(), RCompanionClientConfig::setKnowledgeFormsAlwaysVisibleEnabled));
+
+            layout.addChild(toggle("Always Show Shiny States",
+                    RCompanionClientConfig.isKnowledgeShinyStatesAlwaysSeenEnabled(), RCompanionClientConfig::setKnowledgeShinyStatesAlwaysSeenEnabled));
+
+            layout.addChild(toggle("Always Show Genders",
+                    RCompanionClientConfig.isKnowledgeGendersAlwaysSeenEnabled(), RCompanionClientConfig::setKnowledgeGendersAlwaysSeenEnabled));
+
+            layout.addChild(toggle("Always Show Aspects/Cosmetics",
+                    RCompanionClientConfig.isKnowledgeAspectsAlwaysSeenEnabled(), RCompanionClientConfig::setKnowledgeAspectsAlwaysSeenEnabled));
 
             layout.addChild(net.minecraft.client.gui.components.Button
                     .builder(CommonComponents.GUI_DONE, button -> this.onClose())
@@ -62,6 +94,13 @@ public final class ModMenuIntegration implements ModMenuApi {
             layout.arrangeElements();
             FrameLayout.centerInRectangle(layout, 0, 0, this.width, this.height);
             layout.visitWidgets(this::addRenderableWidget);
+        }
+
+        private Checkbox toggle(String label, boolean initial, java.util.function.Consumer<Boolean> onChange) {
+            return Checkbox.builder(Component.literal(label), this.font)
+                    .selected(initial)
+                    .onValueChange((checkbox, checked) -> onChange.accept(checked))
+                    .build();
         }
 
         @Override
