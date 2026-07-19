@@ -53,6 +53,10 @@ public abstract class PokedexKnowledgeMixin {
             ResourceLocation speciesId,
             CallbackInfoReturnable<PokedexEntryProgress> cir
     ) {
+        if (!RCompanionClientConfig.isKnowledgeSpeciesAlwaysKnownEnabled()) {
+            return;
+        }
+
         cir.setReturnValue(PokedexEntryProgress.CAUGHT);
     }
 
@@ -69,6 +73,10 @@ public abstract class PokedexKnowledgeMixin {
             PokedexEntry entry,
             CallbackInfoReturnable<List<PokedexForm>> cir
     ) {
+        if (!RCompanionClientConfig.isKnowledgeFormsAlwaysVisibleEnabled()) {
+            return;
+        }
+
         cir.setReturnValue(entry.getForms());
     }
 
@@ -86,6 +94,10 @@ public abstract class PokedexKnowledgeMixin {
             PokedexForm form,
             CallbackInfoReturnable<Set<String>> cir
     ) {
+        if (!RCompanionClientConfig.isKnowledgeShinyStatesAlwaysSeenEnabled()) {
+            return;
+        }
+
         Set<String> states = new HashSet<>();
 
         states.add("NORMAL");
@@ -108,6 +120,10 @@ public abstract class PokedexKnowledgeMixin {
             PokedexForm form,
             CallbackInfoReturnable<Set<Gender>> cir
     ) {
+        if (!RCompanionClientConfig.isKnowledgeGendersAlwaysSeenEnabled()) {
+            return;
+        }
+
         Set<Gender> genders = new HashSet<>();
 
         Species species =
@@ -171,6 +187,10 @@ public abstract class PokedexKnowledgeMixin {
             PokedexEntry entry,
             CallbackInfoReturnable<Set<String>> cir
     ) {
+        if (!RCompanionClientConfig.isKnowledgeAspectsAlwaysSeenEnabled()) {
+            return;
+        }
+
         Set<String> aspects = new HashSet<>();
 
         Species species =

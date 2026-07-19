@@ -190,7 +190,8 @@ public abstract class PokemonScrollSlotRowMixin {
     private void rcc$drawUncaughtTint(GuiGraphics context) {
         context.disableScissor();
 
-        if (this.rcc$currentTintSpeciesId != null
+        if (com.dunaka.rcobblemoncompanion.config.RCompanionClientConfig.isUncaughtIconEnabled()
+                && this.rcc$currentTintSpeciesId != null
                 && !CaughtDataStore.isCaught(this.rcc$currentTintSpeciesId)) {
 
             context.fill(

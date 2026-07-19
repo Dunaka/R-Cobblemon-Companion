@@ -5,6 +5,7 @@ import com.cobblemon.mod.common.pokemon.Species;
 import com.dunaka.rcobblemoncompanion.client.RCobblemonCompanionClient;
 import com.dunaka.rcobblemoncompanion.compat.CatchIndicatorBridge;
 import com.dunaka.rcobblemoncompanion.compat.CatchIndicatorCompat;
+import com.dunaka.rcobblemoncompanion.config.RCompanionClientConfig;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
@@ -127,7 +128,7 @@ public final class CaughtDataStore {
 
         loaded = true;
 
-        if (CatchIndicatorCompat.IS_LOADED) {
+        if (CatchIndicatorCompat.IS_LOADED && RCompanionClientConfig.isCatchIndicatorCompatEnabled()) {
             pushAllToCatchIndicator();
         }
     }
@@ -354,7 +355,7 @@ public final class CaughtDataStore {
                 saveToDisk();
             }
 
-            if (CatchIndicatorCompat.IS_LOADED) {
+            if (CatchIndicatorCompat.IS_LOADED && RCompanionClientConfig.isCatchIndicatorCompatEnabled()) {
                 CatchIndicatorBridge.markSpeciesCaught(speciesId);
             }
         }

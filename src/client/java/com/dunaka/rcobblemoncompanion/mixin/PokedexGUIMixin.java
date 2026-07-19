@@ -267,7 +267,8 @@ public abstract class PokedexGUIMixin {
      * against the cursor correctly at any Pokedex GUI scale.
      */
     private boolean rcc$isOverSyncButton() {
-        if (!RoanokeDetection.isOnRoanoke()) {
+        if (!RoanokeDetection.isOnRoanoke()
+                || !com.dunaka.rcobblemoncompanion.config.RCompanionClientConfig.isRoanokeSyncButtonEnabled()) {
             return false;
         }
 
@@ -291,7 +292,8 @@ public abstract class PokedexGUIMixin {
             float partialTick,
             CallbackInfo ci
     ) {
-        if (!RoanokeDetection.isOnRoanoke()) {
+        if (!RoanokeDetection.isOnRoanoke()
+                || !com.dunaka.rcobblemoncompanion.config.RCompanionClientConfig.isRoanokeSyncButtonEnabled()) {
             return;
         }
 
