@@ -35,7 +35,7 @@ public final class RoanokeDexImportState {
     private static final int MAX_PAGES = 50;
 
     /** Ticks to wait after each click before reading the menu again, giving the server time to respond. */
-    public static final int CLICK_COOLDOWN_TICKS = 10;
+    public static final int CLICK_COOLDOWN_TICKS = 6;
 
     private static volatile int notReadyStreak = 0;
 

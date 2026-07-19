@@ -38,6 +38,12 @@ dependencies {
 	modImplementation files('libs/Cobblemon-fabric-1.7.3+1.21.1.jar')
 	modImplementation files('libs/catchindicator-fabric-1.7.0.jar')
 
+	// Soft/optional dependency for our ModMenu config screen — modCompileOnly so it's available
+	// at compile time but NOT bundled or required at runtime; the mod still loads/works fine on
+	// installs without ModMenu present. Loaded from libs/ (like Cobblemon/CatchIndicator above)
+	// rather than the TerraformersMC maven, since that download was intermittently failing.
+	modCompileOnly files('libs/modmenu-11.0.4.jar')
+
 }
 
 processResources {

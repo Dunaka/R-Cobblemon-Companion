@@ -43,6 +43,7 @@ public final class RoanokeDexTickHandler {
             return;
         }
         if (mc.player == null || mc.getConnection() == null) {
+            com.dunaka.rcobblemoncompanion.data.CaughtDataStore.abortFreshSync();
             RoanokeDexImportState.finish();
             return;
         }
@@ -80,6 +81,7 @@ public final class RoanokeDexTickHandler {
                         if (retryNumber > RoanokeDexImportState.getNotReadyMaxRetries()) {
                             RCobblemonCompanionClient.LOGGER.warn("{} Roanoke dex import: gave up waiting for the dex grid to appear after {} retries.",
                                     RCobblemonCompanionClient.LOG_PREFIX, retryNumber - 1);
+                            com.dunaka.rcobblemoncompanion.data.CaughtDataStore.abortFreshSync();
                             RoanokeDexImportState.finish();
                             return;
                         }
@@ -99,6 +101,7 @@ public final class RoanokeDexTickHandler {
                 if (menu == null || menu.containerId != RoanokeDexImportState.getExpectedContainerId()) {
                     RCobblemonCompanionClient.LOGGER.warn("{} Roanoke dex import: expected container closed/changed mid-paging, aborting.",
                             RCobblemonCompanionClient.LOG_PREFIX);
+                    com.dunaka.rcobblemoncompanion.data.CaughtDataStore.abortFreshSync();
                     RoanokeDexImportState.finish();
                     return;
                 }
@@ -127,6 +130,8 @@ public final class RoanokeDexTickHandler {
         String signature = RoanokeDexImporter.parsePage(readItems(menu));
 
         if (RoanokeDexImportState.isSamePageAsLast(signature) || RoanokeDexImportState.exceededMaxPages()) {
+            // All pages parsed — commit the brand-new file now, before the close sequence starts.
+            com.dunaka.rcobblemoncompanion.data.CaughtDataStore.commitFreshSync(true);
             RoanokeDexImportState.beginClosing();
             RoanokeDexImportState.startCooldown();
             return;

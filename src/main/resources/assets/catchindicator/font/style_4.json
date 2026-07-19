@@ -1,0 +1,13 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "r-cobblemon-companion:font/uncaught_icon.png",
+      "height": 14,
+      "ascent": 11,
+      "chars": [
+        "\ue100"
+      ]
+    }
+  ]
+}

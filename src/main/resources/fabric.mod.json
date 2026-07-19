@@ -17,6 +17,9 @@
 	"entrypoints": {
 		"client": [
 			"com.dunaka.rcobblemoncompanion.client.RCobblemonCompanionClient"
+		],
+		"modmenu": [
+			"com.dunaka.rcobblemoncompanion.config.ModMenuIntegration"
 		]
 	},
 	"mixins": [
@@ -33,6 +36,7 @@
 		"cobblemon": "*"
 	},
 	"recommends": {
-		"catchindicator": "*"
+		"catchindicator": "*",
+		"modmenu": "*"
 	}
 }

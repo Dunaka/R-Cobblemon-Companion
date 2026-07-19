@@ -1,13 +1,14 @@
 package com.dunaka.rcobblemoncompanion.compat;
 
 /**
- * Tracks whether a pokedex sync from CatchIndicator was explicitly triggered by the user
- * (via the future "sync cobbledex" command) rather than happening automatically off the
- * server's own buggy pokedex sync packets.
+ * Tracks whether the player explicitly triggered a full pokedex sync via /rcompanion dex sync, as
+ * opposed to a bulk resync packet arriving automatically (e.g. on every login). Read by
+ * CobblemonPokedexLiveSyncMixin to decide whether a bulk "runAction" resync from Cobblemon should be
+ * merged into CaughtDataStore — see that class's docs for why manual-only (plus first-ever-file)
+ * matters there.
  *
  * This class must NEVER import or reference any CatchIndicator types — unlike CatchIndicatorBridge,
- * it needs to be safe to load and query even when CatchIndicator isn't installed, since the
- * cancelling mixin's condition checks this flag regardless of CatchIndicator's presence.
+ * it needs to be safe to load and query even when CatchIndicator isn't installed.
  */
 public final class PokedexSyncManager {
 

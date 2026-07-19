@@ -58,6 +58,9 @@ public final class RoanokeDexImporter {
             return false;
         }
 
+        // Replace-not-merge per request: wipe to a fresh, all-unknown dataset now, so every species this
+        // import doesn't confirm as caught simply stays uncaught in the brand-new file we write at the end.
+        CaughtDataStore.beginFreshSync();
         RoanokeDexImportState.beginExpecting();
         mc.player.connection.sendCommand("dex");
         RCobblemonCompanionClient.LOGGER.info("{} Sent /dex, awaiting Roanoke's pokedex GUI.",

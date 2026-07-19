@@ -61,6 +61,19 @@ public final class WorldContext {
             }
         }
 
+        // Roanoke has multiple shards a player can be swapped between (each may be a distinct backing
+        // address/connection). We want ONE shared caught-data.json for the whole server regardless of
+        // which shard the player currently happens to be on, so we key off a fixed "roanoke" folder name
+        // instead of the raw (possibly shard-specific) address whenever RoanokeDetection says we're there.
+        if (RoanokeDetection.isOnRoanoke()) {
+            RCobblemonCompanionClient.LOGGER.info("{} On Roanoke — using the shared shard-agnostic storage key.",
+                    RCobblemonCompanionClient.LOG_PREFIX);
+            return FabricLoader.getInstance().getConfigDir()
+                    .resolve(DATA_SUBFOLDER)
+                    .resolve("servers")
+                    .resolve("roanoke");
+        }
+
         ServerData entry = client.getCurrentServer();
         String address = entry != null ? entry.ip : "unknown_server";
         return FabricLoader.getInstance().getConfigDir()

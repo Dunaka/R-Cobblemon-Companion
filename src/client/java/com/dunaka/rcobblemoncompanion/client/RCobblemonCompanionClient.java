@@ -24,6 +24,9 @@ public class RCobblemonCompanionClient implements ClientModInitializer {
 		RoanokeDetection.init();
 		WorldContext.init();
 		RoanokeDexTickHandler.init();
+		com.dunaka.rcobblemoncompanion.dex.SuperHyperTextureRegistry.init();
+		RCompanionCommand.init();
+		PokedexOpenKeyHandler.init();
 
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> RCompanionCommand.register(dispatcher));
 	}

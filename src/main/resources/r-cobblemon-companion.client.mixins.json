@@ -3,7 +3,22 @@
 	"package": "com.dunaka.rcobblemoncompanion.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"mixins": [
-		"CatchIndicatorPokedexSyncMixin"
+		"ClientStorageManagerCatchMixin",
+		"CobblemonPokedexLiveSyncMixin",
+		"GuiGraphicsScissorScaleMixin",
+		"ParentWidgetAccessor",
+		"PokeballOverrideMixin",
+		"PokedexButtonMixin",
+		"PokedexGUIAccessor",
+		"PokedexGUIMixin",
+		"PokedexGUIScaleMixin",
+		"PokedexKnowledgeMixin",
+		"PokedexScrollListMixin",
+		"PokedexScrollWidgetInvokerMixin",
+		"PokedexSuperHyperModelMixin",
+		"PokemonScrollSlotRowMixin",
+		"PokemonSpeciesChangeCatchMixin",
+		"SearchWidgetMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
